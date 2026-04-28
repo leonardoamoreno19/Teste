@@ -126,6 +126,27 @@ public class CreateUserHandlerTests
     }
 
     /// <summary>
+    /// Tests that creating a user with a duplicate email throws an exception.
+    /// </summary>
+    [Fact(DisplayName = "Given duplicate email When creating user Then throws InvalidOperationException")]
+    public async Task Handle_DuplicateEmail_ThrowsInvalidOperationException()
+    {
+        // Given
+        var command = CreateUserHandlerTestData.GenerateValidCommand();
+        var existingUser = new User { Email = command.Email };
+
+        _userRepository.GetByEmailAsync(command.Email, Arg.Any<CancellationToken>())
+            .Returns(existingUser);
+
+        // When
+        var act = () => _handler.Handle(command, CancellationToken.None);
+
+        // Then
+        await act.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage($"*{command.Email}*");
+    }
+
+    /// <summary>
     /// Tests that the mapper is called with the correct command.
     /// </summary>
     [Fact(DisplayName = "Given valid command When handling Then maps command to user entity")]

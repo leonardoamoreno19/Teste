@@ -90,4 +90,46 @@ public class SaleTests
         sale.IsCancelled.Should().BeTrue();
         sale.UpdatedAt.Should().NotBeNull();
     }
+
+    [Fact(DisplayName = "Given sale with item When cancelling item Then item IsCancelled is true")]
+    public void CancelItem_ExistingItem_SetsItemIsCancelled()
+    {
+        // Given
+        var sale = new Sale { UserId = Guid.NewGuid() };
+        var itemId = Guid.NewGuid();
+        sale.Items.Add(new SaleItem { Id = itemId, ProductId = Guid.NewGuid(), Quantity = 2, UnitPrice = 50m });
+
+        // When
+        sale.CancelItem(itemId);
+
+        // Then
+        sale.Items.First(i => i.Id == itemId).IsCancelled.Should().BeTrue();
+        sale.UpdatedAt.Should().NotBeNull();
+    }
+
+    [Fact(DisplayName = "Given sale When cancelling non-existent item Then throws KeyNotFoundException")]
+    public void CancelItem_NonExistentItem_ThrowsKeyNotFoundException()
+    {
+        // Given
+        var sale = new Sale { UserId = Guid.NewGuid() };
+
+        // When
+        var act = () => sale.CancelItem(Guid.NewGuid());
+
+        // Then
+        act.Should().Throw<KeyNotFoundException>()
+            .WithMessage("*not found*");
+    }
+
+    [Fact(DisplayName = "Given new sale When created Then CreatedAt is set")]
+    public void Sale_WhenCreated_CreatedAtIsSet()
+    {
+        // Given / When
+        var before = DateTime.UtcNow.AddSeconds(-1);
+        var sale = new Sale();
+        var after = DateTime.UtcNow.AddSeconds(1);
+
+        // Then
+        sale.CreatedAt.Should().BeOnOrAfter(before).And.BeOnOrBefore(after);
+    }
 }

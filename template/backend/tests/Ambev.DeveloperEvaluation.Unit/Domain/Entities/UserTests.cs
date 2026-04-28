@@ -86,4 +86,70 @@ public class UserTests
         Assert.False(result.IsValid);
         Assert.NotEmpty(result.Errors);
     }
+
+    [Fact(DisplayName = "User status should change to Inactive when deactivated")]
+    public void Given_ActiveUser_When_Deactivated_Then_StatusShouldBeInactive()
+    {
+        // Arrange
+        var user = UserTestData.GenerateValidUser();
+        user.Status = UserStatus.Active;
+
+        // Act
+        user.Deactivate();
+
+        // Assert
+        Assert.Equal(UserStatus.Inactive, user.Status);
+    }
+
+    [Fact(DisplayName = "UpdatedAt should be set when user is activated")]
+    public void Given_User_When_Activated_Then_UpdatedAtIsSet()
+    {
+        // Arrange
+        var user = UserTestData.GenerateValidUser();
+        user.Status = UserStatus.Suspended;
+
+        // Act
+        user.Activate();
+
+        // Assert
+        Assert.NotNull(user.UpdatedAt);
+    }
+
+    [Fact(DisplayName = "UpdatedAt should be set when user is deactivated")]
+    public void Given_User_When_Deactivated_Then_UpdatedAtIsSet()
+    {
+        // Arrange
+        var user = UserTestData.GenerateValidUser();
+
+        // Act
+        user.Deactivate();
+
+        // Assert
+        Assert.NotNull(user.UpdatedAt);
+    }
+
+    [Fact(DisplayName = "UpdatedAt should be set when user is suspended")]
+    public void Given_User_When_Suspended_Then_UpdatedAtIsSet()
+    {
+        // Arrange
+        var user = UserTestData.GenerateValidUser();
+
+        // Act
+        user.Suspend();
+
+        // Assert
+        Assert.NotNull(user.UpdatedAt);
+    }
+
+    [Fact(DisplayName = "CreatedAt should be set on user construction")]
+    public void Given_NewUser_When_Created_Then_CreatedAtIsSet()
+    {
+        // Arrange / Act
+        var before = DateTime.UtcNow.AddSeconds(-1);
+        var user = new User();
+        var after = DateTime.UtcNow.AddSeconds(1);
+
+        // Assert
+        Assert.InRange(user.CreatedAt, before, after);
+    }
 }
